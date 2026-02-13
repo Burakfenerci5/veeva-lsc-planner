@@ -1,0 +1,230 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* -------------------------------------------------------------------------- */
+/*  Custom CSS variables — "Pharma Enterprise" palette                        */
+/* -------------------------------------------------------------------------- */
+
+:root {
+  --background: #0f172a;   /* slate-900 */
+  --foreground: #e2e8f0;   /* slate-200 */
+  --card: #1e293b;         /* slate-800 */
+  --card-foreground: #f1f5f9; /* slate-100 */
+  --muted: #334155;        /* slate-700 */
+  --muted-foreground: #94a3b8; /* slate-400 */
+  --accent: #0ea5e9;       /* sky-500 */
+  --accent-foreground: #ffffff;
+  --border: #334155;       /* slate-700 */
+  --ring: #0ea5e9;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Base resets                                                                */
+/* -------------------------------------------------------------------------- */
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Utility layers                                                            */
+/* -------------------------------------------------------------------------- */
+
+@layer utilities {
+  /* Subtle glowing card borders on hover */
+  .card-glow {
+    @apply transition-shadow duration-300 hover:shadow-[0_0_20px_-5px_rgba(14,165,233,0.15)];
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Custom range slider styling (for Market Count slider)                     */
+/* -------------------------------------------------------------------------- */
+
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: #334155;
+  outline: none;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0ea5e9;
+  cursor: pointer;
+  border: 2px solid #1e293b;
+  box-shadow: 0 0 6px rgba(14, 165, 233, 0.4);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0ea5e9;
+  cursor: pointer;
+  border: 2px solid #1e293b;
+  box-shadow: 0 0 6px rgba(14, 165, 233, 0.4);
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Print styles — Executive Summary clean PDF export                         */
+/* -------------------------------------------------------------------------- */
+
+@media print {
+  /* ---- 1. Kill ALL dark backgrounds ---- */
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;       /* gray-900 */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ---- 2. Page geometry ---- */
+  @page {
+    margin: 0.5in;
+    size: A4 portrait;
+  }
+
+  /* ---- 3. Hide everything except the executive summary content ---- */
+  aside,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  /* ---- 4. Reset layout — full-width, no sidebar offset ---- */
+  main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+
+  main > div {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  /* ---- 5. Show the print-only header ---- */
+  .print-only {
+    display: block !important;
+  }
+
+  /* ---- 6. Executive Summary — white cards, black text ---- */
+  .executive-summary {
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  .executive-summary .exec-card {
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;  /* gray-300 */
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .executive-summary .exec-risk-card {
+    background: #f9fafb !important;        /* gray-50 */
+    border: 1px solid #e5e7eb !important;  /* gray-200 */
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* ---- 7. Force text colors for readability on white ---- */
+  .executive-summary h1,
+  .executive-summary h2,
+  .executive-summary h3,
+  .executive-summary [class*='font-bold'] {
+    color: #111827 !important;    /* gray-900 */
+  }
+
+  .executive-summary p,
+  .executive-summary span,
+  .executive-summary li,
+  .executive-summary div {
+    color: #374151 !important;    /* gray-700 */
+  }
+
+  /* Lighter meta text */
+  .executive-summary [class*='text-slate-400'],
+  .executive-summary [class*='text-slate-500'],
+  .executive-summary [class*='text-slate-600'] {
+    color: #6b7280 !important;    /* gray-500 */
+  }
+
+  /* ---- 8. Severity badges — print-safe flat colors ---- */
+  .executive-summary [class*='bg-red-900'] {
+    background: #fee2e2 !important;
+    color: #991b1b !important;
+  }
+  .executive-summary [class*='bg-orange-900'] {
+    background: #ffedd5 !important;
+    color: #9a3412 !important;
+  }
+  .executive-summary [class*='bg-amber-900'] {
+    background: #fef3c7 !important;
+    color: #92400e !important;
+  }
+  .executive-summary [class*='bg-emerald-900'] {
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+  }
+
+  /* Checkmark icons */
+  .executive-summary [class*='text-emerald-400'] {
+    color: #059669 !important;
+  }
+
+  /* ---- 9. Phase stepper dots — keep colored ---- */
+  .executive-summary [class*='bg-sky-600'],
+  .executive-summary [class*='bg-blue-600'],
+  .executive-summary [class*='bg-indigo-600'],
+  .executive-summary [class*='bg-violet-600'] {
+    border-color: #ffffff !important;
+  }
+  .executive-summary [class*='bg-sky-600']    { background: #0284c7 !important; }
+  .executive-summary [class*='bg-blue-600']   { background: #2563eb !important; }
+  .executive-summary [class*='bg-indigo-600'] { background: #4f46e5 !important; }
+  .executive-summary [class*='bg-violet-600'] { background: #7c3aed !important; }
+
+  /* Stepper track */
+  .executive-summary .absolute[class*='bg-slate-600'] {
+    background: #d1d5db !important;
+  }
+
+  /* ---- 10. Borders → light gray ---- */
+  .executive-summary [class*='border-slate-700'],
+  .executive-summary [class*='border-slate-600'] {
+    border-color: #e5e7eb !important;
+  }
+
+  /* ---- 11. Footer ---- */
+  .executive-summary [class*='border-t'] {
+    border-color: #d1d5db !important;
+  }
+}
