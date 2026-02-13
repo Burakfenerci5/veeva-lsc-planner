@@ -204,26 +204,53 @@ function ArchitectureDiagram() {
       </div>
 
       {/* ---- Platform Layer (bottom) ---- */}
-      <div className="mb-3">
+      <div className="space-y-2">
         <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-600">
           Platform Foundation
         </p>
+        
+        {/* Data Cloud sub-layer */}
+        <div>
+          <p className="mb-1 text-[9px] font-medium uppercase tracking-wider text-slate-600/80">
+            Data Cloud
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <ArchBlock
+              label="Semantic Layer"
+              sublabel="Unified Data Model"
+              icon={<Database size={18} />}
+              active
+              activeClass="border-indigo-500/40 bg-indigo-500/10"
+              activeTextClass="text-indigo-400"
+            />
+            <ArchBlock
+              label="Vector DB"
+              sublabel="Intelligent Context"
+              icon={<Database size={18} />}
+              active
+              activeClass="border-indigo-500/40 bg-indigo-500/10"
+              activeTextClass="text-indigo-400"
+            />
+          </div>
+        </div>
+
+        {/* Intelligence & Analytics */}
         <div className="grid grid-cols-3 gap-2">
           <ArchBlock
-            label="Data Cloud"
-            sublabel="Identity Resolution & Segments"
-            icon={<Database size={18} />}
-            active
-            activeClass="border-indigo-500/40 bg-indigo-500/10"
-            activeTextClass="text-indigo-400"
-          />
-          <ArchBlock
-            label="Einstein AI"
-            sublabel="NBA & Predictions"
+            label="Agentforce"
+            sublabel="Autonomous Sales Agent"
             icon={<Server size={18} />}
             active={selected.has('core_crm')}
-            activeClass="border-indigo-500/40 bg-indigo-500/10"
-            activeTextClass="text-indigo-400"
+            activeClass="border-violet-500/40 bg-violet-500/10"
+            activeTextClass="text-violet-400"
+          />
+          <ArchBlock
+            label="Tableau Next"
+            sublabel="Pulse Insights"
+            icon={<Table2 size={18} />}
+            active={selected.has('core_crm')}
+            activeClass="border-emerald-500/40 bg-emerald-500/10"
+            activeTextClass="text-emerald-400"
           />
           <ArchBlock
             label="OmniStudio"

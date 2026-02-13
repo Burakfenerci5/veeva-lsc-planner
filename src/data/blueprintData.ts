@@ -195,18 +195,34 @@ export const ARCHITECTURE_MAPPINGS: ArchitectureMapping[] = [
   {
     module: 'core_crm',
     veevaComponent: 'Veeva MyInsights',
-    lscComponent: 'CRM Analytics (Tableau CRM)',
+    lscComponent: 'Tableau Next (Pulse)',
     migrationMethod: 'Re-implementation',
     complexity: 'Medium',
-    rationale: 'CRM Analytics provides embedded dashboards with row-level security predicates, replacing MyInsights with richer analytics.',
+    rationale: 'Headless BI and automated insights pushed directly to the user flow. Tableau Pulse surfaces anomalies and trends without manual dashboard navigation.',
   },
   {
     module: 'core_crm',
     veevaComponent: 'Veeva Suggestions',
-    lscComponent: 'Einstein Next Best Action',
+    lscComponent: 'Agentforce (Sales Agent)',
     migrationMethod: 'Re-implementation',
-    complexity: 'Medium',
-    rationale: 'Einstein NBA leverages ML models on historical engagement data to surface compliant, personalized recommendations.',
+    complexity: 'High',
+    rationale: 'Autonomous agents executing actions, not just passive suggestions. Agentforce Sales Agent proactively creates tasks, drafts call plans, and orchestrates follow-ups with guardrails.',
+  },
+  {
+    module: 'core_crm',
+    veevaComponent: 'Structured Data (EDW)',
+    lscComponent: 'Data Cloud Semantic Layer',
+    migrationMethod: 'Re-implementation',
+    complexity: 'High',
+    rationale: 'Unified semantic layer provides consistent business definitions across all Salesforce clouds. Replaces point-to-point ETL with declarative data modeling.',
+  },
+  {
+    module: 'core_crm',
+    veevaComponent: 'Unstructured Data (Call Notes)',
+    lscComponent: 'Data Cloud Intelligent Context (Vector DB)',
+    migrationMethod: 'Re-implementation',
+    complexity: 'High',
+    rationale: 'Vector embeddings enable semantic search across historical call notes and documents. Powers Agentforce with contextual retrieval augmented generation (RAG).',
   },
   {
     module: 'core_crm',
@@ -347,10 +363,10 @@ export const ARCHITECTURE_MAPPINGS: ArchitectureMapping[] = [
   {
     module: 'safety',
     veevaComponent: 'Vault Safety (Signal Detection)',
-    lscComponent: 'CRM Analytics + Data Cloud Segments',
+    lscComponent: 'Tableau Next (Pulse) + Data Cloud Segments',
     migrationMethod: 'Re-implementation',
     complexity: 'Medium',
-    rationale: 'Safety signal dashboards leverage CRM Analytics with Data Cloud aggregation for trending and threshold alerting.',
+    rationale: 'Safety signal dashboards leverage Tableau Pulse with Data Cloud aggregation for trending and threshold alerting. Automated anomaly detection for signal triage.',
   },
 
   /* ======================================================================== */
@@ -432,9 +448,9 @@ const PHASE_DESCRIPTIONS: Record<PhaseId, string> = {
   foundation:
     'Establish the Salesforce Org strategy, configure Data Cloud foundations, and migrate Core Consent from Veeva Vault to LSC IndividualConsent / AuthorizationForm objects. Stand up DevOps pipelines and governance frameworks.',
   commercial_core:
-    'Build the HCP 360 profile on Data Cloud, implement Visit Management with LSC Visit / VisitedParty objects, and replace Veeva MyInsights with CRM Analytics dashboards and Tableau CRM.',
+    'Build the HCP 360 profile on Data Cloud, implement Visit Management with LSC Visit / VisitedParty objects, and replace Veeva MyInsights with Tableau Next (Pulse) for embedded insights.',
   omnichannel:
-    'Integrate Marketing Cloud for Approved Email and multi-channel journeys. Deploy Einstein Next Best Action models to surface compliant recommendations during HCP engagement.',
+    'Integrate Marketing Cloud for Approved Email and multi-channel journeys. Deploy Agentforce (Sales Agent) to autonomously orchestrate HCP engagement with AI guardrails.',
   expansion:
     'Extend the platform to Clinical Operations (AssessmentTask, CareProgram), Medical Affairs workflows, and roll out to remaining global affiliates with localized compliance packs.',
 };
@@ -655,12 +671,12 @@ const EPIC_TEMPLATES: Record<PhaseId, EpicTemplate[]> = {
       internalDeps: ['HCP 360 Profile'],
     },
     {
-      name: 'CRM Analytics & Reporting',
+      name: 'Tableau Next & Pulse Insights',
       description:
-        'Replace Veeva MyInsights / Veeva CRM Reports with CRM Analytics (CRMA) dashboards. Build KPI lenses for call frequency, reach/frequency, and sample drop compliance.',
+        'Replace Veeva MyInsights with Tableau Next (Pulse) for embedded, AI-powered insights. Build KPI lenses for call frequency, reach/frequency, and sample drop compliance with automated anomaly detection.',
       effortPoints: 55,
       lscObjects: ['CRMAnalyticsDashboard'],
-      veevaModulesReplaced: ['Veeva MyInsights', 'Veeva CRM Reporting', 'Veeva Suggestions'],
+      veevaModulesReplaced: ['Veeva MyInsights', 'Veeva CRM Reporting'],
       features: [
         'Call Frequency KPI Lens',
         'Reach & Frequency Dashboard',
@@ -724,14 +740,14 @@ const EPIC_TEMPLATES: Record<PhaseId, EpicTemplate[]> = {
       internalDeps: [],
     },
     {
-      name: 'Einstein Next Best Action',
+      name: 'Agentforce (Sales Agent)',
       description:
-        'Deploy Einstein Recommendation Strategy for Next Best Action (NBA). Train models on historical call data, prescribing channel and content. Embed NBA component into rep-facing Visit FlexCard.',
-      effortPoints: 55,
+        'Deploy Agentforce Sales Agent for autonomous HCP engagement orchestration. Configure guardrails (compliance, frequency caps), train on historical call data, and enable proactive task creation and call plan generation.',
+      effortPoints: 89,
       lscObjects: ['EinsteinRecommendation', 'FlexCard', 'OmniScript'],
       veevaModulesReplaced: ['Veeva Suggestions', 'Veeva CRM MyInsights Recommendations'],
       features: [
-        'Recommendation Strategy Definition',
+        'Agentforce Agent Configuration & Guardrails',
         'Training Dataset Curation & QA',
         'NBA FlexCard Component for Reps',
         'A/B Testing Framework',
@@ -765,7 +781,7 @@ const EPIC_TEMPLATES: Record<PhaseId, EpicTemplate[]> = {
         { name: 'Channel priority rules engine tested', fraction: 0.7, isGate: false },
         { name: 'Orchestration layer UAT sign-off', fraction: 0.9, isGate: true },
       ],
-      internalDeps: ['Marketing Cloud Integration', 'Einstein Next Best Action'],
+      internalDeps: ['Marketing Cloud Integration', 'Agentforce (Sales Agent)'],
     },
   ],
 
@@ -1315,9 +1331,9 @@ const RISK_TEMPLATES: Record<PhaseId, RiskTemplate[]> = {
     {
       category: 'technical',
       severity: 'high',
-      title: 'Einstein NBA model accuracy below threshold',
-      description: 'Insufficient or biased historical call data may yield NBA recommendations with < 60% relevance, eroding rep trust.',
-      mitigation: 'Establish minimum training dataset requirements. Implement A/B testing framework with human-in-the-loop validation before full rollout.',
+      title: 'Agentforce model accuracy below threshold',
+      description: 'Insufficient or biased historical call data may yield Agentforce actions with < 60% relevance, eroding rep trust and requiring excessive manual override.',
+      mitigation: 'Establish minimum training dataset requirements. Implement A/B testing framework with human-in-the-loop validation before full autonomous deployment. Configure strict guardrails.',
       likelihood: 0.4, impact: 0.7, owner: 'data_migration_lead',
     },
     {
@@ -1429,7 +1445,7 @@ const RESOURCE_TEMPLATES: Record<PhaseId, ResourceTemplate[]> = {
     /* Functional */
     { role: 'global_process_owner', baseFte: 1, isExternal: false },
     { role: 'business_analyst', baseFte: 1.5, isExternal: false },
-    /* Technical — integration-heavy (Marketing Cloud, Einstein) */
+    /* Technical — integration-heavy (Marketing Cloud, Agentforce) */
     { role: 'lsc_solution_architect', baseFte: 1, isExternal: false },
     { role: 'sf_lead_developer', baseFte: 2, isExternal: true },
     { role: 'mulesoft_integration_lead', baseFte: 2, isExternal: true },
@@ -2116,7 +2132,8 @@ export function getExecutiveSummary(plan: MigrationPlan): ExecutiveSummary {
 
   // Always include foundational benefits
   benefits.push('Single Source of Truth — HCP 360 via Data Cloud');
-  benefits.push('Einstein AI-Powered Next Best Action');
+  benefits.push('Agentforce Autonomous Sales Agent (AI-Powered)');
+  benefits.push('Tableau Next (Pulse) — Embedded Insights Without Dashboards');
 
   return {
     totalBudget: { low: totalBudgetLow, high: totalBudgetHigh },
